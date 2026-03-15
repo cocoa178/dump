@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>dump</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar (Desktop only) -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar__header">
+                <h1 class="sidebar__logo">dump</h1>
+                <div class="sidebar__search">
+                    <i data-lucide="search" class="sidebar__search-icon"></i>
+                    <input type="text" class="sidebar__search-input" placeholder="검색">
+                </div>
+            </div>
+            <nav class="sidebar__nav">
+                <ul class="sidebar__list">
+                    <li class="sidebar__item sidebar__item--all sidebar__item--active" data-folder="all">
+                        <i data-lucide="folder" class="sidebar__item-icon"></i>
+                        <span class="sidebar__item-name">모든 파일</span>
+                        <span class="sidebar__item-count">8</span>
+                    </li>
+                    <li class="sidebar__item" data-folder="업무">
+                        <i data-lucide="folder" class="sidebar__item-icon"></i>
+                        <span class="sidebar__item-name">업무</span>
+                        <span class="sidebar__item-count">2</span>
+                    </li>
+                    <li class="sidebar__item sidebar__item--realtime" data-folder="Realtime">
+                        <i data-lucide="folder" class="sidebar__item-icon"></i>
+                        <span class="sidebar__item-name">Realtime</span>
+                        <div class="sidebar__realtime-dot"></div>
+                        <span class="sidebar__item-count">3</span>
+                    </li>
+                    <li class="sidebar__item" data-folder="할 일">
+                        <i data-lucide="folder" class="sidebar__item-icon"></i>
+                        <span class="sidebar__item-name">할 일</span>
+                        <span class="sidebar__item-count">1</span>
+                    </li>
+                    <li class="sidebar__item" data-folder="링크">
+                        <i data-lucide="folder" class="sidebar__item-icon"></i>
+                        <span class="sidebar__item-name">링크</span>
+                        <span class="sidebar__item-count">1</span>
+                    </li>
+                    <li class="sidebar__item" data-folder="메모">
+                        <i data-lucide="folder" class="sidebar__item-icon"></i>
+                        <span class="sidebar__item-name">메모</span>
+                        <span class="sidebar__item-count">3</span>
+                    </li>
+                </ul>
+                <button class="sidebar__add-btn">
+                    <i data-lucide="plus-circle"></i> 새 폴더
+                </button>
+            </nav>
+            <div class="sidebar__footer">
+                <span class="sidebar__total-count">8개의 메모</span>
+            </div>
+        </aside>
+
+        <!-- Main Content (Middle column on desktop) -->
+        <main class="main-content">
+            <!-- Screen 2: List -->
+            <section id="screen-list" class="screen screen--active">
+                <header class="list__header">
+                    <div class="list__header-top">
+                        <button class="list__edit-btn">편집</button>
+                    </div>
+                    <div class="list__titles">
+                        <h1 class="list__title list__title--active" id="btn-tab-list">모든 파일</h1>
+                        <span class="list__title-separator">&middot;</span>
+                        <h1 class="list__title" id="btn-tab-collect">모아보기</h1>
+                    </div>
+                    <div class="list__search">
+                        <i data-lucide="search" class="list__search-icon"></i>
+                        <input type="text" class="list__search-input" placeholder="검색">
+                    </div>
+                    <nav class="list__sort">
+                        <button class="list__sort-btn list__sort-btn--active" id="btn-sort-group">그룹</button>
+                        <button class="list__sort-btn" id="btn-sort-date">날짜순</button>
+                    </nav>
+                </header>
+
+                <div class="list__scroll-area">
+                    <div id="list-groups"></div>
+                    <div id="list-timeline" style="display:none;"></div>
+                </div>
+
+                <footer class="list__footer">
+                    <span class="list__count" id="memo-count">0개의 메모</span>
+                    <button class="list__new-btn" id="btn-new-memo">
+                        <i data-lucide="square-pen"></i>
+                    </button>
+                </footer>
+            </section>
+
+            <!-- Screen 3: Collection -->
+            <section id="screen-collect" class="screen">
+                <header class="collect__header">
+                    <div class="collect__titles">
+                        <h1 class="collect__title" id="btn-tab-list-back">모든 파일</h1>
+                        <span class="collect__title-separator">&middot;</span>
+                        <h1 class="collect__title collect__title--active">모아보기</h1>
+                    </div>
+                    <nav class="collect__tabs">
+                        <button class="collect__tab-btn collect__tab-btn--active" id="btn-collect-media">미디어</button>
+                        <button class="collect__tab-btn" id="btn-collect-report">리포트</button>
+                    </nav>
+                </header>
+
+                <div class="collect__scroll-area">
+                    <div id="collect-media" class="collect__media"></div>
+                    <div id="collect-report" class="collect__report" style="display:none;">
+                        <div class="report__segment">
+                            <button class="report__segment-btn report__segment-btn--active" data-period="daily">일간</button>
+                            <button class="report__segment-btn" data-period="weekly">주간</button>
+                            <button class="report__segment-btn" data-period="monthly">월간</button>
+                        </div>
+                        <div class="report__chart-container">
+                            <canvas id="moodChart"></canvas>
+                        </div>
+                        <div class="report__divider"></div>
+                        <div class="report__list-header">
+                            <span class="report__list-title">오늘의 기록</span>
+                            <button class="report__ai-copy">AI 복사</button>
+                        </div>
+                        <div class="report__timeline" id="report-timeline"></div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Modal: Memo Detail (overlays main content) -->
+        <div id="memo-modal" class="memo-modal">
+            <div class="memo-modal__overlay" id="memo-modal-overlay"></div>
+            <div class="memo-modal__container">
+                <header class="memo-modal__nav">
+                    <button class="memo-modal__close" id="btn-close-memo">
+                        <i data-lucide="x"></i>
+                    </button>
+                    <div class="memo-modal__tools">
+                        <button class="memo-tool-desktop" title="기분 입력" id="btn-desktop-mood"><i data-lucide="smile"></i></button>
+                        <button class="memo-tool-desktop" title="체크박스"><i data-lucide="check-square"></i></button>
+                        <button class="memo-tool-desktop" title="사진"><i data-lucide="image"></i></button>
+                        <button class="memo-tool-desktop" title="링크"><i data-lucide="link"></i></button>
+                        <button class="memo-tool-desktop memo-tool-desktop--delete" title="삭제"><i data-lucide="trash-2"></i></button>
+                    </div>
+                </header>
+                <div class="memo-modal__body">
+                    <div class="memo__header">
+                        <div class="memo__status">
+                            <span class="memo__badge memo__badge--hidden" id="memo-mood-badge"></span>
+                            <span class="memo__date" id="memo-date"></span>
+                        </div>
+                    </div>
+                    <div class="memo__content">
+                        <div class="memo__checklist" id="memo-checklist" style="display:none;"></div>
+                        <textarea class="memo__textarea" id="memo-editor" placeholder="메모를 입력하세요"></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal: Mood -->
+        <div id="modal-mood" class="mood-modal">
+            <div class="mood-modal__overlay" id="modal-mood-overlay"></div>
+            <div class="mood-modal__sheet">
+                <div class="mood-modal__handle"></div>
+                <h2 class="mood-modal__title">현재 기분</h2>
+                <p class="mood-modal__subtitle">밀어서 기분을 입력하세요.</p>
+                <div class="mood-modal__slider-container">
+                    <div class="mood-modal__slider-wrapper">
+                        <input type="range" min="1" max="5" step="1" value="3" class="mood-modal__slider" id="mood-slider">
+                        <span class="mood-modal__label" id="mood-label">보통</span>
+                    </div>
+                </div>
+                <div class="mood-modal__input-wrapper">
+                    <input type="text" class="mood-modal__input" placeholder="무슨 일을 하고 있나요?" id="mood-input">
+                </div>
+                <div class="mood-modal__actions">
+                    <button class="mood-modal__btn mood-modal__btn--cancel" id="btn-mood-cancel">취소</button>
+                    <button class="mood-modal__btn mood-modal__btn--confirm" id="btn-mood-confirm">확인</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="js/app.js"></script>
+</body>
+</html>
